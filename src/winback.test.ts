@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { plus } from './desk'
 import { readTable } from './engine'
 import { because, REASONS, series } from './emails'
-import { approve, blocked, crmCsv, edit, LEAD_TEMPLATE, mail, mark, setWhy, themeOf, NO_LINKS, queue, readLeads, SAMPLE_LINKS, sampleLeads, sampleReplies, sendAll, status, tally, winbackText } from './winback'
+import { approve, blocked, crmCsv, edit, LEAD_TEMPLATE, mail, mark, setWhy, themeOf, NO_LINKS, queue, readLeads, SAMPLE_LINKS, refreshSample, sampleLeads, sampleReplies, sendAll, status, tally, winbackText } from './winback'
 const day = '2026-12-29'
 const all = () => sampleLeads(day)
 it('only queues people it is right to email, nearest to buying first', () => {
@@ -59,4 +59,11 @@ it('explains why each student stopped, and a correction rewrites unsent emails',
   const n = setWhy(l, 'Time'); expect(mail(n, SAMPLE_LINKS, day).subject).toMatch(/week is already full/); expect(mail(n, SAMPLE_LINKS, day, 1).edited).toBe(false)
   expect(themeOf(setWhy(l, ''))).toBe('')
   for (let step = 0; step < 4; step++) for (const r of REASONS) expect(Object.values(because(r, step)).every((x) => x.length > 5)).toBe(true)
+})
+
+it('an older saved sample gains the missing student and keeps its progress', () => {
+  const old = all().filter((l) => l.name !== 'Shreya Navlakha').map((l, i) => (i === 0 ? { ...l, sends: 1, mailed: 1, sentAt: day } : l))
+  const now = refreshSample(old, day)
+  expect(old).toHaveLength(12); expect(now).toHaveLength(13); expect(now[1].name).toBe('Shreya Navlakha'); expect(now[0].sends).toBe(1)
+  expect(new Set(now.map((l) => l.id)).size).toBe(13); expect(refreshSample(now, day)).toBe(now); expect(refreshSample([], day)).toEqual([])
 })

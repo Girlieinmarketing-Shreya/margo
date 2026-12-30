@@ -134,6 +134,11 @@ export function sampleLeads(today: string): Lead[] {
     return { id: `p${i}`, name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, product, step, left, exam: plus(today, exam), consent, note, events, draft: null, plan: [], approved: false, skipped: false, sends: 0, mailed: 0, sentAt: '', outcome: '' }
   })
 }
+/** Samples saved before Shreya was added keep their progress and gain the missing student. Never call this on a real list. */
+export function refreshSample(ls: Lead[], today: string): Lead[] {
+  const me = sampleLeads(today)[1]
+  return !ls.length || ls.some((l) => l.name === me.name) ? ls : [ls[0], { ...me, id: 'p-shreya' }, ...ls.slice(1)]
+}
 export const winbackText = (ls: Lead[], today: string) => { const t = tally(ls, today); return ls.length ? `- ${t.left} students left before enrolling. The most common place: ${STEPS[t.at.slice(0, 4).indexOf(Math.max(...t.at.slice(0, 4)))].toLowerCase()}.\n- ${t.sent} emailed, ${t.back} came back, ${t.enrolled} enrolled.${t.ready ? `\n- ${t.ready} drafts are waiting for approval.` : ''}` : '- No list loaded.' }
 
 /* ---------- Where the week goes ---------- */

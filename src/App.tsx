@@ -8,7 +8,7 @@ import { briefs, factCheck, jira, show, type Fact } from './story'
 import { Campaigns, Competitors } from './Track'
 import { CopyButton, download, useLive, type Live } from './ui'
 import { Sets, WinBack } from './WinBack'
-import { CHORES, hours, NO_LINKS, SAMPLE_LINKS, sampleLeads, sampleReplies, tally } from './winback'
+import { CHORES, hours, NO_LINKS, refreshSample, SAMPLE_LINKS, sampleLeads, sampleReplies, tally } from './winback'
 
 const KEY = 'margo-v1'
 const now = () => localIso(new Date())
@@ -27,6 +27,7 @@ export function parse(s: string | null): State | null {
       && Array.isArray(d.actions) && d.actions.every((a) => [a.id, a.key, a.title, a.owner, a.status, a.problem].every(t) && day(a.due) && (a.watch === null || (t(a.watch.product) && t(a.watch.factor) && n(a.watch.base)))) && Array.isArray(d.hidden) && n(d.skipped) && (d.source === null || t(d.source))
       && Array.isArray(d.leads) && d.leads.every((l) => [l.id, l.name, l.email, l.product, l.exam, l.note, l.sentAt, l.outcome].every(t) && day(l.left) && Number.isInteger(l.step) && l.step >= 0 && l.step <= 4 && (l.why === undefined || t(l.why)) && n(l.sends) && n(l.mailed) && Array.isArray(l.plan) && l.plan.every((x) => x === null || (t(x.subject) && t(x.body))) && Array.isArray(l.events) && l.events.every((e) => day(e.date) && t(e.what)) && (l.draft === null || (t(l.draft.subject) && t(l.draft.body))) && (!l.approved || !!l.draft))
       && [d.links?.course, d.links?.pay, d.links?.sender].every(t) && !!d.times && Object.values(d.times).every((x) => Array.isArray(x) && x.length === 2 && x.every(n))
+    if (ok && !d.source && !d.leadsReal) d.leads = refreshSample(d.leads, plus(now(), d.skipped * 7))
     return ok ? d : null
   } catch { return null }
 }
